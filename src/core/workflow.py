@@ -8,12 +8,12 @@ from src.visuals.visualizer import plot_separate_revenues, plot_dataset_revenue
 from src.visuals.visualizer import (
     plot_separate_revenues,
     plot_dataset_revenue,
-    plot_comparison_all_three  # <--- Add this!
+    plot_comparison_all_three
 )
 
 def run_workflow(dataset_path=None):
 
-    # 1. Load dataset
+    #1. Load dataset
     print("\nStep 1: Loading dataset...")
     if dataset_path:
         prices, demands, min_price, max_price = load_from_csv(dataset_path)
@@ -68,39 +68,41 @@ def run_workflow(dataset_path=None):
     model._build_nonconvex_model()
     non_convex_revenue = model.calculate_non_convex_revenue(prices_range)
 
+    #inside run_workflow
 
-    # 7. Restore convex
-    print("\nStep 7: Restoring the convex model...")
-    model.restore_convex_model()
+    # Step 7: Calculate the convex Data
+    print("\nStep 7: Calculating Convex Bowl (Demo)...")
+    model.restore_convex_model()  # Restore internal state
+
+    # Calculate the convex data (Bowl)
+    bowl_revenue = model.calculate_bowl_revenue(prices_range)
+
+    # Also keep the restored hill data if needed, but we will plot the Bowl
     restored_revenue = model.calculate_convex_revenue(prices_range)
 
+    # ... inside run_workflow ...
 
-    # 8. Save comparison plot to reports
-    # ... inside run_workflow() ...
-
-    # 8. Save comparison plot to reports
-    print("\nStep 8: Generating and saving comparison plot...")
-
+    # Step 8: Generating plots
+    print("\nStep 8: Generating separate plots and combined comparison...")
     if optimal_price is not None:
-        # Keep your existing separate plots if you want them
+        # Pass bowl_revenue to the separate plotter
         plot_separate_revenues(
             prices_range,
             convex_revenue,
             non_convex_revenue,
-            restored_revenue,
+            bowl_revenue,  # <--- Passing the bowl data here
             optimal_price,
             optimal_revenue,
             save_dir='reports'
         )
 
-        # --- ADD THIS BLOCK ---
+        # (Keep the combined plotter call below this as it was...)
         plot_comparison_all_three(
             prices_range,
             convex_revenue,
             non_convex_revenue,
-            restored_revenue,
+            bowl_revenue,
             optimal_price,
             optimal_revenue,
             save_path='reports/revenue_comparison_combined.png'
         )
-        # ----------------------

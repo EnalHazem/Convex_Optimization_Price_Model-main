@@ -21,7 +21,7 @@ class PricingModel:
         self.problem = None
 
     def _build_model(self):
-        """Build the standard Concave Model (The Hill)"""
+        #Build the standard Concave Model (The Hill)
         self.demand = self.alpha - self.beta * self.price
 
         revenue = (self.alpha * self.price) - (self.beta * cp.power(self.price, 2))
@@ -36,7 +36,7 @@ class PricingModel:
         self.problem = cp.Problem(cp.Maximize(revenue), constraints)
 
     def solve_convex(self):
-        """Solves the problem safely."""
+        #solves the problem safely
         if self.problem is None:
             print("Building Model...")
             self._build_model()
@@ -78,7 +78,7 @@ class PricingModel:
         return info
 
     def check_convexity_hessian(self):
-        """Check convexity using Hessian Matrix"""
+        #check convexity using hessian mtx
         hessian = -2 * self.beta
 
         print("HESSIAN MATRIX ANALYSIS")
@@ -101,14 +101,14 @@ class PricingModel:
         }
 
     def _build_nonconvex_model(self):
-        """
-        Builds the Non-Convex Model (S-Shape).
-        """
+
+        #build s-shape non convex model
         self.demand = self.alpha - self.beta * self.price
 
+        # 1. Base Revenue (Hill)
         base_revenue = self.alpha * self.price - self.beta * cp.power(self.price, 2)
 
-        # The S-Shape Distortion (Cubic term)
+        # 2. Non-Convex Distortion (S-Shape)
         nonconvex_term = 0.05 * cp.power(self.price, 3)
 
         revenue = base_revenue + nonconvex_term
@@ -132,6 +132,12 @@ class PricingModel:
         return prices_array * demand
 
     def calculate_non_convex_revenue(self, prices_array):
+        #Calculates data for S-Shape
         convex_revenue = self.calculate_convex_revenue(prices_array)
         nonconvex_term = 0.05 * np.power(prices_array, 3)
         return convex_revenue + nonconvex_term
+
+    def calculate_bowl_revenue(self, prices_array):
+       #calc data for convex
+        convex_revenue = self.calculate_convex_revenue(prices_array)
+        return -1 * convex_revenue
